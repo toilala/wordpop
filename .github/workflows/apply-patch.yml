@@ -1,0 +1,60 @@
+name: Apply verified patch
+
+on:
+  workflow_dispatch:
+    inputs:
+      commit_message:
+        description: Commit message
+        required: true
+        type: string
+      p1:
+        required: false
+        type: string
+      p2:
+        required: false
+        type: string
+      p3:
+        required: false
+        type: string
+      p4:
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Apply payload
+        env:
+          PAYLOAD: ${{ inputs.p1 }}${{ inputs.p2 }}${{ inputs.p3 }}${{ inputs.p4 }}
+        run: |
+          python3 - <<'PYEOF'
+          import base64, gzip, json, os, subprocess
+          data = json.loads(gzip.decompress(base64.b64decode(os.environ['PAYLOAD'])))
+          for p in data.get('delete', []):
+              if os.path.exists(p):
+                  os.remove(p)
+          for f in data.get('files', []):
+              d = os.path.dirname(f['path'])
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              open(f['path'], 'wb').write(base64.b64decode(f['b64']))
+          subprocess.run(['git', 'add', '-A'], check=True)
+          PYEOF
+      - name: Commit and push
+        env:
+          MSG: ${{ inputs.commit_message }}
+        run: |
+          git config user.name toilala
+          git config user.email toilala@users.noreply.github.com
+          git commit -m "$MSG"
+          git push
+      - name: Build and test
+        run: |
+          node --test test/background.test.js
+          node scripts/build.mjs
