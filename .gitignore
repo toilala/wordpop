@@ -8,3 +8,9 @@ Thumbs.db
 # Backups
 *.bak
 *.tmp
+
+# build output
+dist/
+dist-test/
+test-shots/
+node_modules

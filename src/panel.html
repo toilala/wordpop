@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>WordPop Pro</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <h1>WordPop Pro</h1>
+    <label class="switch"><input type="checkbox" id="enabled"><span>On</span></label>
+  </header>
+  <p class="hint">Select a word for its definition. Select a phrase, then click the W bubble. With the keyboard, select text and press Alt+W.</p>
+  <label class="switch keep"><input type="checkbox" id="keep"><span>Keep a list of recent lookups</span></label>
+  <div id="recent" hidden>
+    <div class="row"><h2>Recent</h2><button id="clear" type="button">Clear</button></div>
+    <div id="list"></div>
+  </div>
+  <div class="foot"><button id="clearall" type="button">Clear saved lookups</button><span class="hint" id="note">Lookups are cached on this device.</span></div>
+  <script src="panel.js"></script>
+</body>
+</html>
